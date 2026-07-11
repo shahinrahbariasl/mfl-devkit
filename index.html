@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MFL DevKit — Free JSON, Go/TS Types, JWT, Regex &amp; cURL Tools for Developers</title>
+<meta name="description" content="A fast, private developer toolkit that runs entirely in your browser: format & validate JSON, generate Go structs and TypeScript types, decode JWTs, test regex live, convert cURL to code, and encode Base64/UUID/SHA-256/epoch. Free, no signup, nothing leaves your device.">
+<meta name="keywords" content="json formatter, json to go struct, json to typescript, jwt decoder, regex tester, curl to code, base64 encode, uuid generator, sha256, unix timestamp converter, developer tools">
+<meta name="author" content="MFL">
+<meta name="theme-color" content="#070510">
+<link rel="canonical" href="https://mfl-devkit.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MFL DevKit — Free Developer Tools (JSON, Go/TS types, JWT, Regex, cURL)">
+<meta property="og:description" content="A private, in-browser developer toolkit: JSON → Go/TypeScript, JWT decode, regex tester, cURL → code, encoders. Free, no signup, nothing leaves your device.">
+<meta property="og:site_name" content="MFL Tools">
+<meta property="og:url" content="https://mfl-devkit.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MFL DevKit — Free Developer Tools">
+<meta name="twitter:description" content="JSON → Go/TS types, JWT decode, regex tester, cURL → code, encoders. Free & private, in your browser.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "MFL DevKit",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (web browser)",
+  "description": "A private in-browser developer toolkit: JSON formatting & type generation (Go, TypeScript), JWT decoding, regex testing, cURL-to-code conversion, and encoders.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<style>
+  :root{
+    --bg:#070510; --panel:#120f1e; --panel-2:#1a1528; --panel-3:#241c38;
+    --border:#2a2440; --border-bright:#3d3358; --text:#f0ecf8; --muted:#b7b1c9; --dim:#6b6285;
+    --accent:#7c5cff; --accent-2:#5be7ff; --good:#5be7c0; --warn:#ffb86b; --bad:#ff5c8a;
+    --grad:linear-gradient(120deg,#7c5cff,#5be7ff);
+    --mono:'SF Mono',ui-monospace,Menlo,Monaco,'Cascadia Code',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+
+  #progress{position:fixed;top:0;left:0;height:2.5px;width:0;z-index:60;background:var(--grad);box-shadow:0 0 12px rgba(124,92,255,.55);transition:width .12s linear}
+  .page-aurora{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:130%;height:560px;z-index:0;pointer-events:none;filter:blur(90px);opacity:.4;
+    background:radial-gradient(26% 46% at 28% 40%,rgba(124,92,255,.6),transparent 62%),radial-gradient(24% 40% at 74% 42%,rgba(91,231,255,.5),transparent 62%),radial-gradient(26% 40% at 54% 80%,rgba(91,231,192,.22),transparent 62%);
+    animation:auroraDrift 22s ease-in-out infinite alternate;will-change:transform}
+  @keyframes auroraDrift{0%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-48%) translateY(-2%) scale(1.08)}100%{transform:translateX(-52%) translateY(2%) scale(1.04)}}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(7,5,16,.82);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex;align-items:center;gap:14px;height:60px}
+  .logo{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.3px;text-decoration:none}
+  .logo .dot{width:12px;height:12px;border-radius:50%;background:var(--grad)}
+  .logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav-links{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:8px;transition:all .15s}
+  .nav-links a:hover{color:var(--text);background:var(--panel-2)}
+  .nav-links a.brand-cta{color:var(--accent);border:1px solid rgba(124,92,255,.4)}
+  .nav-links a.brand-cta:hover{background:rgba(124,92,255,.12)}
+
+  header.hero{position:relative;z-index:1;text-align:center;padding:48px 0 26px}
+  .hero h1{font-size:clamp(28px,5vw,44px);font-weight:850;letter-spacing:-.02em;margin:0 0 12px}
+  .hero h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:15.5px;max-width:640px;margin:0 auto;line-height:1.6}
+  .hero .priv{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:12.5px;color:var(--good);border:1px solid rgba(91,231,192,.28);background:rgba(91,231,192,.07);padding:5px 12px;border-radius:100px}
+
+  .tabs{position:relative;z-index:1;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:26px 0 22px}
+  .tab{background:var(--panel);border:1px solid var(--border);color:var(--muted);border-radius:100px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:7px}
+  .tab:hover{color:var(--text);border-color:var(--border-bright)}
+  .tab.on{color:#070510;background:var(--grad);border-color:transparent}
+
+  main{position:relative;z-index:1;padding-bottom:60px}
+  .panel{display:none}
+  .panel.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .tool-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .tool-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.2px}
+  .tool-head p{margin:0;color:var(--dim);font-size:12.5px}
+
+  .io{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:820px){.io{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .col-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);display:flex;align-items:center;gap:8px}
+  textarea,input.txt{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;
+    padding:13px 14px;font-family:var(--mono);font-size:13px;line-height:1.55;resize:vertical}
+  textarea{min-height:340px}
+  textarea:focus,input.txt:focus{outline:none;border-color:var(--accent)}
+  textarea::placeholder,input.txt::placeholder{color:var(--dim)}
+  pre.out{margin:0;min-height:340px;max-height:560px;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:13px 14px;font-family:var(--mono);font-size:13px;line-height:1.55;white-space:pre;color:var(--text)}
+  pre.out mark{background:rgba(124,92,255,.35);color:#fff;border-radius:3px;padding:0 1px}
+  .rows{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:var(--border-bright);background:var(--panel-3)}
+  .btn.primary{background:var(--grad);color:#070510;border-color:transparent}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(124,92,255,.4)}
+  .btn.sm{padding:6px 10px;font-size:11.5px}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  .seg button{background:none;border:none;color:var(--muted);padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--panel-3);color:var(--text)}
+  .status{font-size:12.5px;font-weight:600;min-height:18px}
+  .status.ok{color:var(--good)} .status.err{color:var(--bad)} .status.muted{color:var(--dim)}
+  label.mini{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-family:var(--mono);font-size:12.5px}
+  .kv .k{color:var(--accent-2)} .kv .v{color:var(--text);word-break:break-all}
+  .grid-tools{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid-tools{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 10px;font-size:14px;font-weight:800}
+
+  footer{border-top:1px solid var(--border);margin-top:20px;position:relative;z-index:1}
+  .foot-inner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:26px 0;color:var(--muted);font-size:12.5px}
+  .foot-inner .fb{font-weight:800;color:var(--text);display:inline-flex;align-items:center;gap:8px}
+  .foot-inner .fb .dot{width:10px;height:10px;border-radius:50%;background:var(--grad)}
+  .foot-inner a{text-decoration:none;color:var(--muted)} .foot-inner a:hover{color:var(--text)}
+  .foot-inner .sp{margin-left:auto}
+
+  @media(prefers-reduced-motion:reduce){.page-aurora{animation:none}.panel.on{animation:none}#progress{transition:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="page-aurora"></div>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="/"><span class="dot"></span><b>MFL DevKit</b></a>
+    <div class="nav-links">
+      <a href="https://mfl-tools.vercel.app" target="_blank" rel="noopener" class="brand-cta">MFL Tools ✦</a>
+      <a href="https://shahinrahbariasl.github.io" target="_blank" rel="noopener">About</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Developer tools that <span class="g">respect your data</span></h1>
+    <p>Format JSON, generate Go &amp; TypeScript types, decode JWTs, test regex, convert cURL to code, and encode data — all running <b>entirely in your browser</b>.</p>
+    <div class="priv">🔒 100% client-side · nothing is uploaded · works offline</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="json">{ } JSON &amp; Types</button>
+    <button class="tab" data-tab="jwt">🔑 JWT Decoder</button>
+    <button class="tab" data-tab="regex">.* Regex</button>
+    <button class="tab" data-tab="curl">➜ cURL to Code</button>
+    <button class="tab" data-tab="encode">⇄ Encoders</button>
+  </div>
+
+  <main>
+    <!-- ============ JSON ============ -->
+    <section class="panel on" id="p-json">
+      <div class="tool-head"><h2>JSON &amp; Type Generator</h2><p>Validate, format, and turn JSON into Go structs or TypeScript types.</p></div>
+      <div class="rows" style="margin-bottom:10px">
+        <button class="btn primary" id="jsonFormat">Format</button>
+        <button class="btn" id="jsonMinify">Minify</button>
+        <div class="seg" id="jsonConvert">
+          <button data-c="ts" class="on">→ TypeScript</button>
+          <button data-c="go">→ Go</button>
+          <button data-c="yaml">→ YAML</button>
+        </div>
+        <button class="btn" id="jsonSample">Load sample</button>
+        <span class="status muted" id="jsonStatus" style="margin-left:auto"></span>
+      </div>
+      <div class="io">
+        <div class="col">
+          <div class="col-label">Input JSON</div>
+          <textarea id="jsonIn" spellcheck="false" placeholder='{ "id": 42, "name": "Ada", "tags": ["go","distributed"] }'></textarea>
+        </div>
+        <div class="col">
+          <div class="col-label">Output <button class="btn sm" id="jsonCopy" style="margin-left:auto">Copy</button></div>
+          <pre class="out" id="jsonOut"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ JWT ============ -->
+    <section class="panel" id="p-jwt">
+      <div class="tool-head"><h2>JWT Decoder</h2><p>Decode header &amp; payload. Signature is not verified — decode only, in-browser.</p></div>
+      <div class="io">
+        <div class="col">
+          <div class="col-label">JWT</div>
+          <textarea id="jwtIn" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0IiwibmFtZSI6IkFkYSIsImV4cCI6MTczMDAwMDAwMH0.sig"></textarea>
+          <span class="status muted" id="jwtStatus"></span>
+        </div>
+        <div class="col">
+          <div class="col-label">Header</div>
+          <pre class="out" id="jwtHeader" style="min-height:110px"></pre>
+          <div class="col-label" style="margin-top:6px">Payload</div>
+          <pre class="out" id="jwtPayload" style="min-height:170px"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REGEX ============ -->
+    <section class="panel" id="p-regex">
+      <div class="tool-head"><h2>Regex Tester</h2><p>Live matches &amp; capture groups as you type. Uses your browser's JS regex engine.</p></div>
+      <div class="rows" style="margin-bottom:10px">
+        <span class="col-label" style="margin:0">/</span>
+        <input class="txt" id="reP" style="flex:1;min-width:180px" spellcheck="false" placeholder="(\w+)@(\w+)\.(\w+)">
+        <span class="col-label" style="margin:0">/</span>
+        <input class="txt" id="reF" style="width:90px" spellcheck="false" placeholder="gi" value="g">
+        <span class="status muted" id="reStatus" style="margin-left:auto"></span>
+      </div>
+      <div class="io">
+        <div class="col">
+          <div class="col-label">Test string</div>
+          <textarea id="reText" spellcheck="false" placeholder="Contact ada@example.com or grace@navy.mil">Contact ada@example.com or grace@navy.mil</textarea>
+        </div>
+        <div class="col">
+          <div class="col-label">Highlighted</div>
+          <pre class="out" id="reHi"></pre>
+          <div class="col-label" style="margin-top:6px">Matches</div>
+          <pre class="out" id="reMatches" style="min-height:120px"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CURL ============ -->
+    <section class="panel" id="p-curl">
+      <div class="tool-head"><h2>cURL → Code</h2><p>Paste a cURL command and get client code. Parsed locally.</p></div>
+      <div class="rows" style="margin-bottom:10px">
+        <div class="seg" id="curlLang">
+          <button data-l="fetch" class="on">JS fetch</button>
+          <button data-l="python">Python</button>
+          <button data-l="go">Go</button>
+        </div>
+        <button class="btn" id="curlSample">Load sample</button>
+        <span class="status muted" id="curlStatus" style="margin-left:auto"></span>
+      </div>
+      <div class="io">
+        <div class="col">
+          <div class="col-label">cURL command</div>
+          <textarea id="curlIn" spellcheck="false" placeholder="curl -X POST https://api.example.com/v1/items -H 'Authorization: Bearer TOKEN' -H 'Content-Type: application/json' -d '{&quot;name&quot;:&quot;widget&quot;}'"></textarea>
+        </div>
+        <div class="col">
+          <div class="col-label">Code <button class="btn sm" id="curlCopy" style="margin-left:auto">Copy</button></div>
+          <pre class="out" id="curlOut"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ENCODERS ============ -->
+    <section class="panel" id="p-encode">
+      <div class="tool-head"><h2>Encoders &amp; Utilities</h2><p>Base64, URL, UUID, SHA-256, and Unix time — all local.</p></div>
+      <div class="grid-tools">
+        <div class="card">
+          <h3>Base64</h3>
+          <textarea id="b64In" style="min-height:80px" spellcheck="false" placeholder="text to encode / decode"></textarea>
+          <div class="rows" style="margin-top:8px"><button class="btn sm" id="b64Enc">Encode →</button><button class="btn sm" id="b64Dec">Decode →</button></div>
+          <pre class="out" id="b64Out" style="min-height:70px;margin-top:8px"></pre>
+        </div>
+        <div class="card">
+          <h3>URL encode</h3>
+          <textarea id="urlIn" style="min-height:80px" spellcheck="false" placeholder="https://x.com/?q=a b&amp;n=1"></textarea>
+          <div class="rows" style="margin-top:8px"><button class="btn sm" id="urlEnc">Encode →</button><button class="btn sm" id="urlDec">Decode →</button></div>
+          <pre class="out" id="urlOut" style="min-height:70px;margin-top:8px"></pre>
+        </div>
+        <div class="card">
+          <h3>UUID v4 &amp; SHA-256</h3>
+          <div class="rows"><button class="btn sm" id="uuidGen">Generate UUID</button></div>
+          <pre class="out" id="uuidOut" style="min-height:44px;margin:8px 0"></pre>
+          <textarea id="shaIn" style="min-height:56px" spellcheck="false" placeholder="text to hash"></textarea>
+          <div class="rows" style="margin-top:8px"><button class="btn sm" id="shaBtn">SHA-256 →</button></div>
+          <pre class="out" id="shaOut" style="min-height:44px;margin-top:8px"></pre>
+        </div>
+        <div class="card">
+          <h3>Unix timestamp</h3>
+          <div class="rows"><input class="txt" id="tsIn" style="flex:1" spellcheck="false" placeholder="1730000000 or ISO date"><button class="btn sm" id="tsBtn">Convert</button></div>
+          <div class="rows" style="margin-top:8px"><button class="btn sm" id="tsNow">Now</button></div>
+          <pre class="out" id="tsOut" style="min-height:70px;margin-top:8px"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span class="fb"><span class="dot"></span> MFL DevKit</span>
+    <span>Private, in-browser developer tools.</span>
+    <span class="sp"></span>
+    <a href="https://mfl-tools.vercel.app" target="_blank" rel="noopener">MFL Tools</a>
+    <a href="https://mfl-melody.vercel.app" target="_blank" rel="noopener">MFL Melody</a>
+    <a href="https://shahinrahbariasl.github.io" target="_blank" rel="noopener">MFL</a>
+    <span>© <span id="yr"></span> MFL</span>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const $ = (id) => document.getElementById(id);
+function copyText(t, el){ navigator.clipboard.writeText(t).then(()=>{ if(el){const o=el.textContent;el.textContent='Copied ✓';setTimeout(()=>el.textContent=o,1200);} }); }
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); $('p-'+t.dataset.tab).classList.add('on');
+}));
+
+/* ================= JSON ================= */
+function goName(k){ return k.split(/[^A-Za-z0-9]+/).filter(Boolean).map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join('')||'Field'; }
+function tsKey(k){ return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k) ? k : JSON.stringify(k); }
+
+function toTS(v, name){
+  function t(val, ind){
+    if(val===null) return 'null';
+    if(Array.isArray(val)) return val.length ? t(val[0], ind)+'[]' : 'unknown[]';
+    if(typeof val==='object'){
+      const pad='  '.repeat(ind+1);
+      const body = Object.entries(val).map(([k,vv])=>pad+tsKey(k)+': '+t(vv, ind+1)+';').join('\n');
+      return '{\n'+body+'\n'+'  '.repeat(ind)+'}';
+    }
+    if(typeof val==='string') return 'string';
+    if(typeof val==='number') return 'number';
+    if(typeof val==='boolean') return 'boolean';
+    return 'unknown';
+  }
+  return 'interface '+name+' '+t(v,0);
+}
+function toGo(v, name){
+  function t(val, ind){
+    if(val===null) return 'interface{}';
+    if(Array.isArray(val)) return '[]'+(val.length ? t(val[0], ind) : 'interface{}');
+    if(typeof val==='object'){
+      const pad='\t'.repeat(ind+1);
+      const body = Object.entries(val).map(([k,vv])=>pad+goName(k)+' '+t(vv, ind+1)+' '+'`json:"'+k+'"`').join('\n');
+      return 'struct {\n'+body+'\n'+'\t'.repeat(ind)+'}';
+    }
+    if(typeof val==='string') return 'string';
+    if(typeof val==='number') return Number.isInteger(val) ? 'int64' : 'float64';
+    if(typeof val==='boolean') return 'bool';
+    return 'interface{}';
+  }
+  return 'type '+name+' '+t(v,0);
+}
+function toYAML(v, ind){
+  ind = ind||0; const pad='  '.repeat(ind);
+  const scalar = (x)=>{ if(x===null) return 'null'; if(typeof x==='string'){ return /[:#\-?{}\[\],&*!|>'"%@` ]|^$/.test(x) ? JSON.stringify(x) : x; } return String(x); };
+  if(v===null) return 'null';
+  if(Array.isArray(v)){
+    if(!v.length) return '[]';
+    return v.map(it=>{
+      if(it!==null && typeof it==='object'){ const inner=toYAML(it, ind+1); return pad+'-\n'+inner; }
+      return pad+'- '+scalar(it);
+    }).join('\n');
+  }
+  if(typeof v==='object'){
+    const keys=Object.keys(v); if(!keys.length) return '{}';
+    return keys.map(k=>{
+      const vv=v[k];
+      if(vv!==null && typeof vv==='object' && (Array.isArray(vv)?vv.length:Object.keys(vv).length))
+        return pad+k+':\n'+toYAML(vv, ind+1);
+      if(vv!==null && typeof vv==='object') return pad+k+': '+(Array.isArray(vv)?'[]':'{}');
+      return pad+k+': '+scalar(vv);
+    }).join('\n');
+  }
+  return scalar(v);
+}
+let jsonConv='ts';
+function parseJSON(){
+  const raw=$('jsonIn').value.trim();
+  if(!raw){ return {ok:false, empty:true}; }
+  try{ return {ok:true, val:JSON.parse(raw)}; }
+  catch(e){ return {ok:false, err:e.message}; }
+}
+function renderJSON(mode){
+  const st=$('jsonStatus'), out=$('jsonOut');
+  const r=parseJSON();
+  if(r.empty){ out.textContent=''; st.className='status muted'; st.textContent=''; return; }
+  if(!r.ok){ st.className='status err'; st.textContent='✕ '+r.err; return; }
+  st.className='status ok'; st.textContent='✓ Valid JSON';
+  if(mode==='format'){ out.textContent=JSON.stringify(r.val,null,2); return; }
+  if(mode==='minify'){ out.textContent=JSON.stringify(r.val); return; }
+  const rootIsObj = r.val!==null && typeof r.val==='object' && !Array.isArray(r.val);
+  const sample = Array.isArray(r.val) ? (r.val.length?r.val[0]:{}) : r.val;
+  if(jsonConv==='ts') out.textContent = toTS(rootIsObj||Array.isArray(r.val)?r.val:sample,'Root');
+  else if(jsonConv==='go') out.textContent = toGo(rootIsObj||Array.isArray(r.val)?r.val:sample,'Root');
+  else out.textContent = toYAML(r.val);
+}
+$('jsonFormat').onclick=()=>renderJSON('format');
+$('jsonMinify').onclick=()=>renderJSON('minify');
+$('jsonIn').addEventListener('input',()=>renderJSON('convert'));
+document.querySelectorAll('#jsonConvert button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#jsonConvert button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); jsonConv=b.dataset.c; renderJSON('convert');
+});
+$('jsonCopy').onclick=()=>copyText($('jsonOut').textContent,$('jsonCopy'));
+$('jsonSample').onclick=()=>{ $('jsonIn').value=JSON.stringify({id:42,name:"Ada Lovelace",active:true,score:9.5,roles:["admin","dev"],meta:{city:"Toronto",joined:"2023-03-01"}},null,2); renderJSON('convert'); };
+
+/* ================= JWT ================= */
+function b64urlToStr(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='=';
+  const bin=atob(s); try{ return decodeURIComponent(Array.prototype.map.call(bin,c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')); }catch(e){ return bin; }
+}
+function decodeJWT(){
+  const raw=$('jwtIn').value.trim(), st=$('jwtStatus');
+  $('jwtHeader').textContent=''; $('jwtPayload').textContent='';
+  if(!raw){ st.className='status muted'; st.textContent=''; return; }
+  const parts=raw.split('.');
+  if(parts.length<2){ st.className='status err'; st.textContent='✕ Not a JWT (need header.payload.signature)'; return; }
+  try{
+    const h=JSON.parse(b64urlToStr(parts[0])); const p=JSON.parse(b64urlToStr(parts[1]));
+    $('jwtHeader').textContent=JSON.stringify(h,null,2);
+    let extra='';
+    if(p.exp){ const d=new Date(p.exp*1000); const exp=p.exp*1000<Date.now(); extra += '\n\n// exp: '+d.toISOString()+(exp?'  ⚠ EXPIRED':'  ✓ valid'); }
+    if(p.iat){ extra += '\n// iat: '+new Date(p.iat*1000).toISOString(); }
+    $('jwtPayload').textContent=JSON.stringify(p,null,2)+extra;
+    st.className='status ok'; st.textContent='✓ Decoded (signature not verified)';
+  }catch(e){ st.className='status err'; st.textContent='✕ Could not decode: '+e.message; }
+}
+$('jwtIn').addEventListener('input',decodeJWT);
+
+/* ================= REGEX ================= */
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function runRegex(){
+  const p=$('reP').value, f=$('reF').value, text=$('reText').value, st=$('reStatus');
+  const hi=$('reHi'), ml=$('reMatches');
+  if(!p){ hi.innerHTML=escHtml(text); ml.textContent=''; st.className='status muted'; st.textContent=''; return; }
+  let re; try{ re=new RegExp(p, f.includes('g')?f:f+'g'); }
+  catch(e){ st.className='status err'; st.textContent='✕ '+e.message; return; }
+  let out='', last=0, m, count=0, matches=[];
+  const src=new RegExp(re.source, re.flags);
+  while((m=src.exec(text))!==null){
+    if(m.index===src.lastIndex) src.lastIndex++;
+    out += escHtml(text.slice(last,m.index)) + '<mark>' + escHtml(m[0]) + '</mark>';
+    last=m.index+m[0].length; count++;
+    const groups=m.slice(1).map((g,i)=>'  group '+(i+1)+': '+(g===undefined?'—':g)).join('\n');
+    matches.push('#'+count+' @'+m.index+': '+m[0]+(groups?'\n'+groups:''));
+    if(count>5000) break;
+  }
+  out += escHtml(text.slice(last));
+  hi.innerHTML=out; ml.textContent=matches.join('\n\n')||'No matches';
+  st.className=count?'status ok':'status muted'; st.textContent=count+' match'+(count===1?'':'es');
+}
+['reP','reF','reText'].forEach(id=>$(id).addEventListener('input',runRegex));
+
+/* ================= cURL → code ================= */
+function tokenizeCurl(s){
+  const out=[]; const re=/"((?:[^"\\]|\\.)*)"|'([^']*)'|(\\\n)|(\S+)/g; let m;
+  s=s.replace(/\\\n/g,' ');
+  while((m=re.exec(s))){ if(m[1]!==undefined) out.push(m[1].replace(/\\(.)/g,'$1')); else if(m[2]!==undefined) out.push(m[2]); else if(m[4]!==undefined) out.push(m[4]); }
+  return out;
+}
+function parseCurl(s){
+  const t=tokenizeCurl(s.trim()); const r={method:null, url:'', headers:[], body:null};
+  for(let i=0;i<t.length;i++){
+    const a=t[i];
+    if(a==='curl') continue;
+    else if(a==='-X'||a==='--request') r.method=t[++i];
+    else if(a==='-H'||a==='--header'){ const h=t[++i]; const idx=h.indexOf(':'); if(idx>0) r.headers.push([h.slice(0,idx).trim(), h.slice(idx+1).trim()]); }
+    else if(a==='-d'||a==='--data'||a==='--data-raw'||a==='--data-binary'||a==='--data-ascii') r.body=t[++i];
+    else if(a==='-u'||a==='--user') r.headers.push(['Authorization','Basic '+btoa(t[++i])]);
+    else if(a==='--url') r.url=t[++i];
+    else if(a==='--compressed'||a==='-L'||a==='--location'||a==='-s'||a==='--silent'||a==='-k'||a==='--insecure') continue;
+    else if(a.startsWith('http')) r.url=a;
+    else if(!a.startsWith('-') && !r.url) r.url=a;
+  }
+  if(!r.method) r.method = r.body ? 'POST' : 'GET';
+  return r;
+}
+function genFetch(r){
+  const h = r.headers.length ? '\n  headers: {\n'+r.headers.map(([k,v])=>'    '+JSON.stringify(k)+': '+JSON.stringify(v)+',').join('\n')+'\n  },' : '';
+  const b = r.body ? '\n  body: '+JSON.stringify(r.body)+',' : '';
+  return 'const res = await fetch('+JSON.stringify(r.url)+', {\n  method: '+JSON.stringify(r.method)+','+h+b+'\n});\nconst data = await res.json();';
+}
+function genPython(r){
+  const h = r.headers.length ? 'headers = {\n'+r.headers.map(([k,v])=>'    '+JSON.stringify(k)+': '+JSON.stringify(v)+',').join('\n')+'\n}\n' : 'headers = {}\n';
+  const b = r.body ? 'data = '+JSON.stringify(r.body)+'\n' : 'data = None\n';
+  return 'import requests\n\n'+h+b+'res = requests.request('+JSON.stringify(r.method)+', '+JSON.stringify(r.url)+', headers=headers, data=data)\nprint(res.json())';
+}
+function genGo(r){
+  const bodyVar = r.body ? 'strings.NewReader('+JSON.stringify(r.body)+')' : 'nil';
+  const hdrs = r.headers.map(([k,v])=>'\treq.Header.Set('+JSON.stringify(k)+', '+JSON.stringify(v)+')').join('\n');
+  const imp = r.body ? '"net/http"\n\t"strings"\n\t"io"' : '"net/http"\n\t"io"';
+  return 'package main\n\nimport (\n\t'+imp+'\n\t"fmt"\n)\n\nfunc main() {\n\treq, _ := http.NewRequest('+JSON.stringify(r.method)+', '+JSON.stringify(r.url)+', '+bodyVar+')\n'+(hdrs?hdrs+'\n':'')+'\tres, err := http.DefaultClient.Do(req)\n\tif err != nil { panic(err) }\n\tdefer res.Body.Close()\n\tb, _ := io.ReadAll(res.Body)\n\tfmt.Println(string(b))\n}';
+}
+let curlLang='fetch';
+function renderCurl(){
+  const raw=$('curlIn').value.trim(), st=$('curlStatus'), out=$('curlOut');
+  if(!raw){ out.textContent=''; st.className='status muted'; st.textContent=''; return; }
+  try{
+    const r=parseCurl(raw);
+    if(!r.url){ st.className='status err'; st.textContent='✕ No URL found'; out.textContent=''; return; }
+    out.textContent = curlLang==='fetch'?genFetch(r):curlLang==='python'?genPython(r):genGo(r);
+    st.className='status ok'; st.textContent='✓ '+r.method+' '+r.url;
+  }catch(e){ st.className='status err'; st.textContent='✕ '+e.message; }
+}
+$('curlIn').addEventListener('input',renderCurl);
+document.querySelectorAll('#curlLang button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#curlLang button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); curlLang=b.dataset.l; renderCurl(); });
+$('curlCopy').onclick=()=>copyText($('curlOut').textContent,$('curlCopy'));
+$('curlSample').onclick=()=>{ $('curlIn').value="curl -X POST https://api.example.com/v1/items -H 'Authorization: Bearer TOKEN123' -H 'Content-Type: application/json' -d '{\"name\":\"widget\",\"qty\":3}'"; renderCurl(); };
+
+/* ================= Encoders ================= */
+function b64encode(s){ return btoa(unescape(encodeURIComponent(s))); }
+function b64decode(s){ try{ return decodeURIComponent(escape(atob(s))); }catch(e){ return '✕ invalid base64'; } }
+$('b64Enc').onclick=()=>$('b64Out').textContent=b64encode($('b64In').value);
+$('b64Dec').onclick=()=>$('b64Out').textContent=b64decode($('b64In').value.trim());
+$('urlEnc').onclick=()=>$('urlOut').textContent=encodeURIComponent($('urlIn').value);
+$('urlDec').onclick=()=>{ try{$('urlOut').textContent=decodeURIComponent($('urlIn').value);}catch(e){$('urlOut').textContent='✕ invalid';} };
+$('uuidGen').onclick=()=>$('uuidOut').textContent=(crypto.randomUUID?crypto.randomUUID():'crypto.randomUUID unsupported');
+$('shaBtn').onclick=async()=>{
+  const data=new TextEncoder().encode($('shaIn').value);
+  const buf=await crypto.subtle.digest('SHA-256',data);
+  $('shaOut').textContent=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+};
+function convTs(){
+  const v=$('tsIn').value.trim(); if(!v){ $('tsOut').textContent=''; return; }
+  let d;
+  if(/^\d{10}$/.test(v)) d=new Date(parseInt(v)*1000);
+  else if(/^\d{13}$/.test(v)) d=new Date(parseInt(v));
+  else d=new Date(v);
+  if(isNaN(d)){ $('tsOut').textContent='✕ Unrecognized date/timestamp'; return; }
+  $('tsOut').textContent='ISO:    '+d.toISOString()+'\nLocal:  '+d.toString()+'\nEpoch:  '+Math.floor(d.getTime()/1000)+' s\nEpochMs: '+d.getTime()+' ms';
+}
+$('tsBtn').onclick=convTs;
+$('tsNow').onclick=()=>{ $('tsIn').value=Math.floor(Date.now()/1000); convTs(); };
+
+/* ================= motion kit ================= */
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches, fine=matchMedia('(pointer:fine)').matches;
+  const bar=$('progress'), doc=document.documentElement;
+  const onScroll=()=>{bar.style.width=(doc.scrollTop/((doc.scrollHeight-doc.clientHeight)||1)*100)+'%';};
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  if(reduce||!fine) return;
+  document.querySelectorAll('.btn.primary, .nav-links a.brand-cta').forEach(btn=>{
+    btn.addEventListener('mousemove',e=>{const r=btn.getBoundingClientRect();btn.style.transform='translate('+((e.clientX-(r.left+r.width/2))*0.18)+'px,'+((e.clientY-(r.top+r.height/2))*0.28)+'px)';});
+    btn.addEventListener('mouseleave',()=>btn.style.transform='');
+  });
+})();
+</script>
+</body>
+</html>

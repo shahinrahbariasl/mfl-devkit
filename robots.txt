@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mfl-devkit.vercel.app/sitemap.xml
