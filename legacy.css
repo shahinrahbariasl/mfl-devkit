@@ -1,0 +1,89 @@
+:root{--go:cubic-bezier(.2,.76,.18,1)}
+body[data-legacy]{min-height:100svh;background-color:#08080f;overflow-x:clip;--muted:#bcb9cf}
+body[data-legacy] .page-aurora{animation:none;opacity:.35}
+body[data-legacy] .hero .wrap,.container>header{display:grid;grid-template-columns:minmax(0,1fr) 30%;column-gap:5%;align-items:center;text-align:left;position:relative}
+body[data-legacy] header.hero{padding:clamp(40px,5vw,72px) 0 42px}
+body[data-legacy] .hero .wrap>:not(.sigil),.container>header>:not(.sigil){grid-column:1;margin-inline:0;text-align:left;justify-self:start}
+body[data-legacy] header.hero h1,.container>header h1{font-weight:780;letter-spacing:-.054em;font-size:clamp(35px,4.2vw,55px);line-height:1.035;text-wrap:balance;margin-bottom:16px}
+body[data-legacy] .hero .wrap p{font-size:16px;line-height:1.6;margin-block:0;color:#b9b7ca;max-width:58ch}
+.sigil{grid-column:2;grid-row:1/6;width:100%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 13%,transparent),transparent)}
+.sigil svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 15px #70def236)}
+body[data-legacy] .tabs{display:flex;justify-content:flex-start;gap:8px;overflow-x:auto;flex-wrap:wrap}
+body[data-legacy] button.tab{font-size:14px;padding:12px 16px;border-radius:28px;cursor:pointer}
+body[data-legacy] button.tab.on{background:color-mix(in srgb,var(--tint) 18%,#11111c);border:1px solid color-mix(in srgb,var(--tint) 45%,#11111c);color:#fff}
+body[data-legacy] :is(.btn,.app-btn,.tab,.nav-btn,.nav-signin,.ai-chip,.ai-gen-btn){transition:background-color .18s,border-color .19s,transform .21s var(--go),opacity .19s;border-radius:14px}
+body[data-legacy] :is(.btn,.nav-btn,.nav-signin,.app-btn,.tab,.ai-chip,.ai-gen-btn):active{scale:.96}
+body[data-legacy] .btn.primary,body[data-legacy] .ai-gen-btn{background:linear-gradient(115deg,#ad90ff,#6de1fe);color:#0b0a15;box-shadow:inset 0 1px #fff4,0 6px 24px #7c5cff19;transform:none!important}
+body[data-legacy] .btn.primary:hover{filter:brightness(1.1)}
+body[data-legacy] :is(.create,.add,.url-card,.item,.link,.req,.modal,.card,.controls,.ai-assist,.plan,.feature,.step){
+ border:1px solid #ffffff1a;border-radius:18px;background:linear-gradient(145deg,#ffffff04,transparent 50%),#12121d;box-shadow:inset 0 1px #ffffff09,0 12px 33px #0002
+}
+body[data-legacy] :is(.item,.link,.req){transition:background .2s,border-color .23s;padding:18px}
+body[data-legacy] :is(.item,.link,.req):hover{border-color:#ffffff37}
+body[data-legacy] :is(textarea,.out,.inp,.ai-assist-input){border-color:#ffffff1d;background:#0d0e18;border-radius:13px;color:#ebeaf5;transition:border-color .2s,box-shadow .2s}
+body[data-legacy] :is(textarea,.inp,.ai-assist-input):focus{border-color:var(--tint);box-shadow:0 0 0 3px #ac8bff19}
+body[data-legacy] :focus-visible{outline:2px solid var(--tint);outline-offset:4px}
+body[data-legacy] :is(.create,.add){padding:clamp(15px,2.2vw,28px)}
+body[data-legacy] .meta{font-variant-numeric:tabular-nums}
+body[data-legacy] :is(.link-head,.item-head){gap:14px;align-items:center}
+body[data-legacy] .app-bar-inner{gap:14px}
+body[data-legacy] .container{max-width:1300px}
+body[data-legacy] .container>header{background:none;padding:34px 0;border-bottom:none}
+body[data-legacy] .container>header .sub{font-size:16px;line-height:1.6;max-width:62ch}
+body[data-legacy] #randomAllBtn{background:linear-gradient(100deg,#231c3b,#182438);box-shadow:inset 0 1px #ffffff0f;border:1px solid #9f8eff40;color:#eeeeff;border-radius:19px;gap:14px;flex-direction:row;flex-wrap:wrap;padding:20px;min-height:70px}
+#randomAllBtn .big-label{color:#e2dfff;font-size:18px}
+#randomAllBtn .big-sub{color:#bdb7d6;font-size:13px;opacity:1}
+#randomAllBtn .dice{font-size:23px}
+body[data-legacy] .hero-title{letter-spacing:-.056em}
+body[data-legacy] .hero-aurora{animation:none}
+.landing .hero{overflow:clip}
+.landing .hero-drop{position:relative;z-index:1}
+.landing .dropzone{background:#0e0c1a99;border-color:#a38cff76;transition:transform .35s var(--go),border-color .22s}
+.landing .dropzone:hover{transform:scale(1.015);border-color:#a38cff}
+.filmroll{display:flex;align-items:center;gap:12px;justify-content:center;margin:55px auto 8px;perspective:1000px}
+.filmroll img{max-width:23%;width:215px;aspect-ratio:4/5;object-fit:cover;border-radius:18px;box-shadow:0 8px 40px #0006}
+.filmroll img:first-child{--angle:-8deg;--x:55%}.filmroll img:nth-child(2){--angle:-3deg;--x:17%}.filmroll img:nth-child(3){--angle:3deg;--x:-17%}.filmroll img:last-child{--angle:8deg;--x:-55%}
+@keyframes spread{from{transform:translateX(var(--x)) translateY(40px) rotate(0) scale(.88)}to{transform:rotate(var(--angle)) scale(1)}}
+@keyframes legacy-in{from{opacity:.14;translate:0 12px}}
+@keyframes spark{from{transform:scaleY(0)}}
+@keyframes meter{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+body[data-legacy] :is(.tabs,.panel.on,.create,.add,.starter,.url-card,.result.on,.stats.on,.req.open .req-body,.modal,.ai-assist,.controls,.change,.dropzone,.filmroll){animation:legacy-in .44s var(--go) backwards}
+body[data-legacy] .spark span{transform-origin:bottom;animation:spark .55s var(--go)}
+body[data-legacy] .fill{transform-origin:left;animation:meter .5s var(--go)}
+@supports(animation-timeline:view()){
+.filmroll img{animation:spread linear both;animation-timeline:view();animation-range:entry 0% cover 65%}
+.sigil{animation:float-out linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+@keyframes float-out{to{opacity:0;translate:0 24px;scale:.9}}
+}
+}
+@media(max-width:850px){
+body[data-legacy] .hero .wrap,.container>header{grid-template-columns:1fr}
+.sigil{display:none}
+body[data-legacy] .hero .wrap p{font-size:15px}
+body[data-legacy] header.hero{padding:34px 0}
+body[data-legacy] button.tab{font-size:13px;padding:9px 12px}
+body[data-legacy] .app-actions{flex-wrap:wrap}
+body[data-legacy] :is(.link-head,.item-head){flex-wrap:wrap}
+body[data-legacy] .app-bar-inner{flex-wrap:wrap}
+body[data-legacy] .nav-inner{gap:7px}
+body[data-legacy] .nav-links{gap:4px}
+body[data-legacy] .nav-links a{font-size:12px;padding:7px}
+}
+@media(max-width:560px){
+body[data-legacy] .nav-inner{height:auto;min-height:58px;flex-wrap:wrap;padding-block:9px}
+body[data-legacy] .row{flex-wrap:wrap}
+body[data-legacy] .row>.inp:first-child{flex-basis:100%;width:100%;min-width:0}
+body[data-legacy] .row>.inp:nth-child(2){flex:1!important;min-width:0}
+body[data-legacy] .wrap{padding-inline:17px}
+body[data-legacy] .container>header{display:block;padding:20px 0}
+body[data-legacy] .container>header h1{font-size:32px}
+body[data-legacy] .container>header .sub{font-size:14px}
+body[data-legacy] .nav-actions{gap:5px}
+body[data-legacy] .nav-actions>.tool-search{display:none}
+body[data-legacy] .item-head>*{min-width:0}
+body[data-legacy] .url{overflow-wrap:anywhere}
+body[data-legacy] :is(input,textarea){font-size:16px}
+body[data-legacy] .stats .stat-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
