@@ -37,7 +37,7 @@ const box=one('input',command),found=one('.found',command);
 const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('/finder.css',document.currentScript.src).href;document.head.append(css);
 // Set a reviewed public origin at release. A local preview can point to the
 // protected catalog with a meta tag. Never take a checkout host from the URL.
-const publicShop = '';
+const publicShop = 'https://mfl-store.vercel.app';
 const previewShop = ['localhost','127.0.0.1'].includes(location.hostname)
   ? one('meta[name="mfl-review-shop"]')?.content : '';
 const shop = previewShop || publicShop;
@@ -69,7 +69,7 @@ if (shop && /^https:\/\/[a-z0-9.-]+$/i.test(shop)) {
     details.textContent=subtitle;
     const action = document.createElement('span');
     action.style.cssText='margin-left:auto;color:#c5b4ff;font-size:12px';
-    action.textContent='Shop ↗';
+    action.textContent='Coming soon ↗';
     link.append(title,details,action);
     command.append(link);
   }
