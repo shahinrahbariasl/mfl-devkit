@@ -35,6 +35,45 @@ command.innerHTML='<div class="query"><input type="search" placeholder="Find a t
 document.body.append(command);
 const box=one('input',command),found=one('.found',command);
 const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('/finder.css',document.currentScript.src).href;document.head.append(css);
+// Set a reviewed public origin at release. A local preview can point to the
+// protected catalog with a meta tag. Never take a checkout host from the URL.
+const publicShop = '';
+const previewShop = ['localhost','127.0.0.1'].includes(location.hostname)
+  ? one('meta[name="mfl-review-shop"]')?.content : '';
+const shop = previewShop || publicShop;
+const related = {
+  'after-hours': ['After Hours','Production kits', 'melody','groove','mastering'],
+  district: ['District','Stems and MIDI', 'melodic','mixlab','release-kit'],
+  signal: ['Signal','Sample organizer','audio-splitter','slice'],
+  chromatic: ['Chromatic','Presets and LUTs','palette','photolab'],
+  folio: ['Folio','Client galleries','proofroom'],
+  prism: ['Prism','Batch photo tools','photo-studio'],
+  blueprint: ['Blueprint','Engineering demos','system-design','loadlab','kafka-lab','tracescope','cloud'],
+  relay: ['Relay','Webhook delivery','api-studio','hooks','monitor','workflow'],
+  orbit: ['Orbit','SaaS starter','devkit','links','schema'],
+  atlas: ['Atlas','Document search','knowledge','intent-lab'],
+  brief: ['Brief','Prompt workflows','promptlab','ai-devtools'],
+};
+if (shop && /^https:\/\/[a-z0-9.-]+$/i.test(shop)) {
+  const choice = Object.entries(related).find(([,items])=>items.slice(2).includes(tool));
+  if (choice || !tool) {
+    const [slug,[title,subtitle]] = choice || ['', ['MFL Store','All digital products']];
+    const link = document.createElement('a');
+    link.className='mfl-recommendation';
+    link.href = shop + (slug ? '/products/'+slug+'/' : '/') + '?utm_source=' + encodeURIComponent(tool || 'tools');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;border-radius:12px;background:#a78bfa12;border:1px solid #a78bfa30;text-decoration:none;color:#f6f4ff;font:600 14px/1.45 system-ui';
+    const details = document.createElement('span');
+    details.style.cssText = 'color:#c3bcd4;font-size:12px;font-weight:400';
+    details.textContent=subtitle;
+    const action = document.createElement('span');
+    action.style.cssText='margin-left:auto;color:#c5b4ff;font-size:12px';
+    action.textContent='Shop ↗';
+    link.append(title,details,action);
+    command.append(link);
+  }
+}
 function results(){
   const query=box.value.toLowerCase().trim();
   const list=catalog.filter(a=>[a.title,a.group,a.desc,a.keywords].join(' ').toLowerCase().includes(query));
